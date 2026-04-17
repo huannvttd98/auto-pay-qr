@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\SendCallbackJob;
 use App\Models\Callback;
 use App\Models\PaymentOrder;
 use Illuminate\Console\Command;
@@ -30,11 +31,13 @@ class OrdersExpireCommand extends Command
             return self::SUCCESS;
         }
 
-        DB::transaction(function () use ($query) {
+        $callbackIds = [];
+
+        DB::transaction(function () use ($query, &$callbackIds) {
             $orders = $query->lockForUpdate()->get();
             foreach ($orders as $order) {
                 $order->forceFill(['status' => PaymentOrder::STATUS_EXPIRED])->save();
-                Callback::create([
+                $callback = Callback::create([
                     'order_id' => $order->id,
                     'event_type' => Callback::EVENT_ORDER_EXPIRED,
                     'payload' => [
@@ -45,8 +48,13 @@ class OrdersExpireCommand extends Command
                     ],
                     'status' => Callback::STATUS_PENDING,
                 ]);
+                $callbackIds[] = $callback->id;
             }
         });
+
+        foreach ($callbackIds as $id) {
+            SendCallbackJob::dispatch($id);
+        }
 
         Log::channel('payment')->info('Expired orders batch', ['count' => $count]);
         $this->info("Expired {$count} orders.");

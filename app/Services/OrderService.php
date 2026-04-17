@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Jobs\SendCallbackJob;
+use App\Models\Callback;
 use App\Models\Merchant;
 use App\Models\PaymentOrder;
 use Illuminate\Support\Facades\DB;
@@ -59,9 +61,25 @@ class OrderService
             return $order;
         }
 
-        $order->forceFill([
-            'status' => PaymentOrder::STATUS_CANCELLED,
-        ])->save();
+        $callbackId = DB::transaction(function () use ($order) {
+            $order->forceFill(['status' => PaymentOrder::STATUS_CANCELLED])->save();
+
+            $callback = Callback::create([
+                'order_id' => $order->id,
+                'event_type' => Callback::EVENT_ORDER_CANCELLED,
+                'payload' => [
+                    'event' => Callback::EVENT_ORDER_CANCELLED,
+                    'order_id' => $order->id,
+                    'order_code' => $order->order_code,
+                    'timestamp' => now()->timestamp,
+                ],
+                'status' => Callback::STATUS_PENDING,
+            ]);
+
+            return $callback->id;
+        });
+
+        SendCallbackJob::dispatch($callbackId);
 
         Log::channel('payment')->info('Order cancelled', ['order_id' => $order->id]);
 

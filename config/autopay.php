@@ -16,7 +16,6 @@ return [
     'callback' => [
         'timeout' => (int) env('AUTOPAY_CALLBACK_TIMEOUT', 10),
         'retry_delays' => [60, 300, 900, 3600, 21600],
-        'max_attempts' => 5,
     ],
 
     'sepay' => [

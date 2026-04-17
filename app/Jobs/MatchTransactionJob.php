@@ -67,7 +67,7 @@ class MatchTransactionJob implements ShouldQueue
 
                 $transaction->forceFill(['matched_order_id' => $order->id])->save();
 
-                Callback::create([
+                $callback = Callback::create([
                     'order_id' => $order->id,
                     'event_type' => Callback::EVENT_ORDER_COMPLETED,
                     'payload' => $this->buildCallbackPayload($order, $transaction),
@@ -79,6 +79,8 @@ class MatchTransactionJob implements ShouldQueue
                     'transaction_id' => $transaction->id,
                     'amount' => $order->amount,
                 ]);
+
+                \App\Jobs\SendCallbackJob::dispatch($callback->id)->afterCommit();
             });
         } finally {
             $lock->release();

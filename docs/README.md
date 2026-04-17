@@ -6,9 +6,10 @@ Thư mục chứa tài liệu thiết kế, câu hỏi và kế hoạch triển 
 
 | File | Mô tả | Trạng thái |
 |------|-------|------------|
-| [01-questions.md](01-questions.md) | Các câu hỏi cần chủ dự án trả lời trước khi bắt đầu | ✅ Đã trả lời (9/10) |
-| [03-decisions.md](03-decisions.md) | Tổng hợp quyết định đã chốt | ⚠️ Chờ chốt timeline |
-| [02-implementation-plan.md](02-implementation-plan.md) | Kế hoạch triển khai 5 Phase (scope mới, API-only) | 📝 v2 |
+| [01-questions.md](01-questions.md) | Các câu hỏi thiết kế ban đầu | ✅ Đã trả lời |
+| [03-decisions.md](03-decisions.md) | Tổng hợp quyết định đã chốt | ✅ Chốt |
+| [02-implementation-plan.md](02-implementation-plan.md) | Kế hoạch 5 Phase (Sprint 2 tuần) | ✅ v3 |
+| [04-deployment.md](04-deployment.md) | Checklist deploy production lên VPS | ✅ |
 
 ## Quy trình làm việc
 
