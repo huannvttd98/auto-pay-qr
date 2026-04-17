@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'api.key' => \App\Http\Middleware\ApiKeyAuth::class,
             'api.idempotent' => \App\Http\Middleware\Idempotency::class,
+            'sepay.webhook' => \App\Http\Middleware\SepayWebhookAuth::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
